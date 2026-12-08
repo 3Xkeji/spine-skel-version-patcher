@@ -1,0 +1,161 @@
+{
+  "name": "spine-skel-version-patcher",
+  "displayName": "%ext.displayName%",
+  "description": "%ext.description%",
+  "version": "0.2.0",
+  "publisher": "local-tools",
+  "author": "3X科技, DeepSeek",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "spine",
+    "skel",
+    "3.8.75",
+    "skeleton",
+    "unity",
+    "binary",
+    "esotericsoftware"
+  ],
+  "main": "./src/extension.js",
+  "icon": "icon.png",
+  "scripts": {
+    "test": "node --test test/patch.test.js test/i18n.test.js test/panel.test.js test/detect.test.js test/util.test.js test/e2e.test.js",
+    "vsix": "node tools/make-vsix.js",
+    "demo": "node tools/make-demo.js"
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:spineSkel.fixCurrent",
+    "onCommand:spineSkel.fixWorkspace",
+    "onCommand:spineSkel.scanWorkspace",
+    "onCommand:spineSkel.restoreBackup",
+    "onCommand:spineSkel.showLog",
+    "onCommand:spineSkel.toggleLanguage"
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "spineSkel.versionPanel",
+        "displayName": "%viewer.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.skel"
+          },
+          {
+            "filenamePattern": "*.skel.bytes"
+          },
+          {
+            "filenamePattern": "*.skel.json"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "spineSkel.fixCurrent",
+        "title": "%cmd.fixCurrent.title%"
+      },
+      {
+        "command": "spineSkel.fixWorkspace",
+        "title": "%cmd.fixWorkspace.title%"
+      },
+      {
+        "command": "spineSkel.scanWorkspace",
+        "title": "%cmd.scanWorkspace.title%"
+      },
+      {
+        "command": "spineSkel.restoreBackup",
+        "title": "%cmd.restoreBackup.title%"
+      },
+      {
+        "command": "spineSkel.showLog",
+        "title": "%cmd.showLog.title%"
+      },
+      {
+        "command": "spineSkel.toggleLanguage",
+        "title": "%cmd.toggleLanguage.title%"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "spineSkel.fixCurrent",
+          "when": "resourceExtname == .skel || resourceFilename =~ /\\.skel\\.(bytes|json)$/",
+          "group": "spine@1"
+        },
+        {
+          "command": "spineSkel.restoreBackup",
+          "when": "resourceExtname == .skel || resourceFilename =~ /\\.skel\\.(bytes|json)$/",
+          "group": "spine@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "spineSkel.targetVersion": {
+          "type": "string",
+          "default": "3.8.96",
+          "description": "%config.targetVersion%"
+        },
+        "spineSkel.sourceVersions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "3.8.75"
+          ],
+          "description": "%config.sourceVersions%"
+        },
+        "spineSkel.autoFixOnOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.autoFixOnOpen%"
+        },
+        "spineSkel.createBackup": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.createBackup%"
+        },
+        "spineSkel.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/.git/**"
+          ],
+          "description": "%config.exclude%"
+        },
+        "spineSkel.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "zh-cn",
+            "en"
+          ],
+          "default": "auto",
+          "description": "%config.language%"
+        },
+        "spineSkel.autoDetectProjectVersion": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.autoDetectProjectVersion%"
+        },
+        "spineSkel.notifyOnFix": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.notifyOnFix%"
+        }
+      }
+    }
+  }
+}

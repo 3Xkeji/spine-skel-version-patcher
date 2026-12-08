@@ -1,0 +1,20 @@
+{
+  "ext.displayName": "Spine Skeleton Version Patcher",
+  "ext.description": "Patch the version tag of Spine 3.8.75 .skel / .skel.bytes / .skel.json files to a version your runtime accepts (default 3.8.96). Fix on open, automatic backup, one-click restore.",
+  "viewer.displayName": "Spine Skeleton Version Panel",
+  "cmd.fixCurrent.title": "Spine: Fix Current Skeleton File",
+  "cmd.fixWorkspace.title": "Spine: Fix All Skeleton Files in Workspace",
+  "cmd.scanWorkspace.title": "Spine: Scan Workspace for Skeleton Files",
+  "cmd.restoreBackup.title": "Spine: Restore Current Skeleton File from Backup",
+  "cmd.showLog.title": "Spine: Show Patch Log",
+  "cmd.toggleLanguage.title": "Spine: Toggle Panel Language",
+  "config.title": "Spine Skeleton Version Patcher",
+  "config.targetVersion": "Version tag written when patching. Default 3.8.96; keep it equal to the Spine runtime version used by your project (e.g. 3.8.99).",
+  "config.sourceVersions": "Version tags to replace. Default [\"3.8.75\"], which the 3.8 runtime rejects with a hard-coded exception.",
+  "config.autoFixOnOpen": "Automatically patch the file when it is opened in the version panel.",
+  "config.createBackup": "Create a .bak backup before patching (an existing backup is never overwritten).",
+  "config.exclude": "Glob patterns excluded from batch scan and batch fix.",
+  "config.language": "Panel and notification language; auto follows the VS Code display language.",
+  "config.autoDetectProjectVersion": "On startup, try to detect the Spine runtime version from the project (Unity manifest, spine-unity / spine-core package.json) and offer it as the target version.",
+  "config.notifyOnFix": "Show a notification after a successful patch."
+}

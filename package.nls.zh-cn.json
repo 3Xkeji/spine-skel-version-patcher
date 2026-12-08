@@ -1,0 +1,20 @@
+{
+  "ext.displayName": "Spine 骨骼版本修复",
+  "ext.description": "把 Spine 3.8.75 导出的 .skel / .skel.bytes / .skel.json 的版本标签改成运行时可接受的版本（默认 3.8.96）：打开即修、自动备份、一键还原。",
+  "viewer.displayName": "Spine 骨骼版本面板",
+  "cmd.fixCurrent.title": "Spine: 修复当前 skel 文件",
+  "cmd.fixWorkspace.title": "Spine: 修复工作区内所有 skel 文件",
+  "cmd.scanWorkspace.title": "Spine: 扫描工作区的 skel 文件",
+  "cmd.restoreBackup.title": "Spine: 从备份还原当前 skel 文件",
+  "cmd.showLog.title": "Spine: 查看修复日志",
+  "cmd.toggleLanguage.title": "Spine: 切换面板中英文",
+  "config.title": "Spine 骨骼版本修复",
+  "config.targetVersion": "修复后写入的版本标签，默认 3.8.96。建议与你项目里的 Spine 运行时版本保持一致（例如 3.8.99）。",
+  "config.sourceVersions": "需要被替换的版本标签列表，默认 [\"3.8.75\"]（3.8 运行时会针对它硬编码抛异常）。",
+  "config.autoFixOnOpen": "用版本面板打开 skel 文件时自动修复。",
+  "config.createBackup": "修复前生成 .bak 备份（已存在则不覆盖）。",
+  "config.exclude": "批量扫描、批量修复时排除的 glob 规则。",
+  "config.language": "面板与提示语言：auto 表示跟随 VS Code 的显示语言。",
+  "config.autoDetectProjectVersion": "启动时尝试从项目里识别 Spine 运行时版本（Unity manifest、spine-unity / spine-core 的 package.json），并提示是否作为目标版本。",
+  "config.notifyOnFix": "修复成功后弹出提示。"
+}

@@ -1,0 +1,38 @@
+{
+  "skeleton": {
+    "hash": "demo-hash-0002",
+    "spine": "3.8.75",
+    "x": -200,
+    "y": 0,
+    "width": 640,
+    "height": 480
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "hip",
+      "parent": "root"
+    }
+  ],
+  "slots": [
+    {
+      "name": "body",
+      "bone": "hip"
+    }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "attachments": {}
+    }
+  ],
+  "animations": {
+    "idle": {
+      "bones": {
+        "root": {}
+      }
+    }
+  }
+}

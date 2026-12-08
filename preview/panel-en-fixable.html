@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-preview-nonce'; script-src 'nonce-preview-nonce'; img-src vscode-resource:;" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spine Skeleton Version Panel</title>
+<style nonce="preview-nonce">
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0; padding: 24px;
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+    color: var(--vscode-foreground);
+    background: var(--vscode-editor-background);
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  h1 { font-size: 1.15em; margin: 0; font-weight: 600; word-break: break-all; }
+  .badge {
+    font-size: 0.8em; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--vscode-panel-border, rgba(128,128,128,.35));
+  }
+  .badge.fixed, .badge.already { border-color: var(--vscode-testing-iconPassed, #3fb950); color: var(--vscode-testing-iconPassed, #3fb950); }
+  .badge.fixable { border-color: var(--vscode-charts-yellow, #d29922); color: var(--vscode-charts-yellow, #d29922); }
+  .badge.error, .badge.unsupported { border-color: var(--vscode-errorForeground, #f85149); color: var(--vscode-errorForeground, #f85149); }
+  .path { font-size: 0.85em; opacity: .7; margin: 0 0 18px; word-break: break-all; }
+  .card {
+    border: 1px solid var(--vscode-panel-border, rgba(128,128,128,.3));
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 16px;
+  }
+  .version { display: flex; align-items: center; gap: 14px; justify-content: center; padding: 6px 0 2px; }
+  .version .from { font-family: var(--vscode-editor-font-family); font-size: 1.5em; opacity: .75; }
+  .version .arrow { font-size: 1.3em; opacity: .55; }
+  .version .to { font-family: var(--vscode-editor-font-family); font-size: 1.5em; font-weight: 600; color: var(--vscode-textLink-foreground); }
+  .version .same { font-family: var(--vscode-editor-font-family); font-size: 1.5em; }
+  .row { display: flex; gap: 12px; padding: 4px 0; border-top: 1px solid var(--vscode-panel-border, rgba(128,128,128,.16)); }
+  .row:first-child { border-top: none; }
+  .row .k { flex: 0 0 96px; opacity: .65; }
+  .row .v { flex: 1; word-break: break-all; }
+  code { font-family: var(--vscode-editor-font-family); font-size: .95em; }
+  .muted { opacity: .55; }
+  .msg { border-radius: 6px; padding: 10px 12px; margin: 0 0 16px; border-left: 3px solid var(--vscode-textLink-foreground); background: var(--vscode-textBlockQuote-background, rgba(128,128,128,.1)); }
+  .msg.warn { border-left-color: var(--vscode-charts-yellow, #d29922); }
+  .msg.error { border-left-color: var(--vscode-errorForeground, #f85149); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  button {
+    font-family: inherit; font-size: .95em; padding: 7px 14px; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--vscode-button-border, transparent);
+    background: var(--vscode-button-secondaryBackground, rgba(128,128,128,.2));
+    color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  }
+  button:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground, rgba(128,128,128,.3)); }
+  button.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+  button.primary:hover:not(:disabled) { background: var(--vscode-button-hoverBackground); }
+  button:disabled { opacity: .45; cursor: default; }
+  details { font-size: .88em; opacity: .8; }
+  summary { cursor: pointer; }
+  details p { margin: 8px 0 0; line-height: 1.55; }
+  footer { display: flex; justify-content: flex-end; margin-top: 8px; }
+  footer button { font-size: .85em; padding: 4px 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>hero.skel</h1>
+    <span class="badge fixable">Fixable</span>
+  </header>
+  <p class="path">F:/project/Assets/Spine/hero.skel</p>
+
+  <div class="msg warn">Version 3.8.75 is in the replace list; click &quot;Fix now&quot;.</div>
+
+  <div class="card">
+    <div class="version">
+      <span class="from">3.8.75</span><span class="arrow">→</span><span class="to">3.8.96</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="k">Format</span><span class="v">Binary .skel</span></div>
+    <div class="row"><span class="k">Size</span><span class="v">35 B</span></div>
+    <div class="row"><span class="k">hash</span><span class="v"><code>demo-hash-00…</code></span></div>
+    <div class="row"><span class="k">Current version</span><span class="v"><code>3.8.75</code></span></div>
+    <div class="row"><span class="k">Target version</span><span class="v"><code>3.8.96</code></span></div>
+    <div class="row"><span class="k">Backup</span><span class="v"><span class="muted">none</span></span></div>
+  </div>
+
+  <div class="actions">
+    <button id="fix" class="primary" >Fix now</button>
+    <button id="restore" disabled>Restore from backup</button>
+    <button id="reveal">Reveal in folder</button>
+    <button id="refresh">Re-scan</button>
+  </div>
+
+  <details>
+    <summary>Why 3.8.75 is blocked</summary>
+    <p>Note: blocking 3.8.75 is not just version pedantry — that exporter has known skin/attachment bugs, and the official advice is to re-export with a newer 3.8 build (e.g. 3.8.99). Rewriting the tag lets the file pass the check and load, but projects with complex skins may still lose attachments. This extension is meant for &quot;old assets only, temporary verification&quot; cases.</p>
+  </details>
+
+  <footer>
+    <button id="lang" title="Switch to 中文">中文</button>
+  </footer>
+</div>
+<script nonce="preview-nonce">
+  const vscode = ({ postMessage() {} });
+  const bind = (id, type) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', () => vscode.postMessage({ type }));
+  };
+  bind('fix', 'fix');
+  bind('restore', 'restore');
+  bind('reveal', 'reveal');
+  bind('refresh', 'refresh');
+  bind('lang', 'toggleLanguage');
+</script>
+</body>
+</html>
