@@ -2,6 +2,21 @@
 
 作者：3X科技、DeepSeek
 
+## 0.2.1
+
+修复 0.2.0 打开骨骼文件时报错的问题。
+
+### 修复
+
+- **补上 `openCustomDocument`**：VS Code 的只读自定义编辑器契约（`CustomReadonlyEditorProvider`）要求先 `openCustomDocument(uri)` 再 `resolveCustomEditor(document, panel)`，0.2.0 只实现了后者，双击 `.skel` 会抛
+  `TypeError: s.provider.openCustomDocument is not a function`，面板打不开。现已实现，并新增 `SkeletonDocument` 承载文档对象。
+
+### 测试
+
+- 端到端测试改为按 VS Code 的真实契约驱动：先 `openCustomDocument`，再 `resolveCustomEditor`，并校验返回的文档带 `uri` 与 `dispose()`。
+- 新增「契约校验本身有效」用例：故意传一个缺 `openCustomDocument` 的 provider，确认会被当场抓住，防止测试桩再次变得过于宽松。
+- 单测 79 个，全部通过。
+
 ## 0.2.0
 
 从零重写，功能与易用性大幅增强。

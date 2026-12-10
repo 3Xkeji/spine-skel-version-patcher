@@ -2,7 +2,7 @@
   "name": "spine-skel-version-patcher",
   "displayName": "%ext.displayName%",
   "description": "%ext.description%",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "local-tools",
   "author": "3X科技, DeepSeek",
   "license": "MIT",

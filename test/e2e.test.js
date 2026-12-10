@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const { createHarness, createUri, stubVscode, makeTempDir } = require('./vscode-stub');
+const { createHarness, createUri, openCustomEditor, stubVscode, makeTempDir } = require('./vscode-stub');
 const { buildBinarySkel, buildJsonSkel } = require('./helpers');
 const { inspectSkel } = require('../src/patch');
 
@@ -71,6 +71,25 @@ test('激活：注册自定义编辑器、六个命令与状态栏', () => {
   assert.ok(harness.state.channel.lines.length > 0, '应有启动日志');
 });
 
+test('自定义编辑器：实现 VS Code 要求的 openCustomDocument 契约', async () => {
+  const harness = createHarness({ settings: { autoFixOnOpen: false } });
+  freshExtension(harness);
+  const provider = harness.state.registeredEditors[0].provider;
+
+  assert.strictEqual(typeof provider.openCustomDocument, 'function', '缺了它 VS Code 会抛 openCustomDocument is not a function');
+  assert.strictEqual(typeof provider.resolveCustomEditor, 'function');
+
+  const file = writeFile('assets/contract.skel', buildBinarySkel('h', '3.8.75', [1]));
+  const document = await provider.openCustomDocument(createUri(file), { backUpId: undefined }, { isCancellationRequested: false });
+  assert.ok(document.uri, 'CustomDocument 必须带 uri');
+  assert.strictEqual(typeof document.dispose, 'function', 'CustomDocument 必须实现 dispose');
+  assert.doesNotThrow(() => document.dispose());
+});
+
+test('契约校验本身有效：缺 openCustomDocument 的 provider 会被当场抓住', async () => {
+  await assert.rejects(() => openCustomEditor({ resolveCustomEditor() {} }, createUri('x.skel'), makePanel()), /openCustomDocument/);
+});
+
 test('打开 .skel：自动把 3.8.75 改成 3.8.96，并留下 .bak 备份', async () => {
   const harness = createHarness({ settings: { notifyOnFix: false } });
   freshExtension(harness);
@@ -78,7 +97,7 @@ test('打开 .skel：自动把 3.8.75 改成 3.8.96，并留下 .bak 备份', as
   const provider = harness.state.registeredEditors[0].provider;
   const panel = makePanel();
 
-  await provider.resolveCustomEditor({ uri: createUri(file) }, panel);
+  await openCustomEditor(provider, createUri(file), panel);
 
   const patched = fs.readFileSync(file);
   assert.strictEqual(inspectSkel(patched).version, '3.8.96');
@@ -99,7 +118,7 @@ test('打开 .skel：autoFixOnOpen=false 时只显示不改文件', async () => 
   const provider = harness.state.registeredEditors[0].provider;
   const panel = makePanel();
 
-  await provider.resolveCustomEditor({ uri: createUri(file) }, panel);
+  await openCustomEditor(provider, createUri(file), panel);
 
   assert.strictEqual(inspectSkel(fs.readFileSync(file)).version, '3.8.75');
   assert.strictEqual(fs.existsSync(file + '.bak'), false);
@@ -112,7 +131,7 @@ test('面板消息：fix 手动修复、restore 还原、refresh 重新检测', 
   const file = writeFile('assets/manual.skel', buildBinarySkel('h', '3.8.75', [7, 7]));
   const provider = harness.state.registeredEditors[0].provider;
   const panel = makePanel();
-  await provider.resolveCustomEditor({ uri: createUri(file) }, panel);
+  await openCustomEditor(provider, createUri(file), panel);
 
   await panel.webview.messageHandler({ type: 'fix' });
   assert.strictEqual(inspectSkel(fs.readFileSync(file)).version, '3.8.96');
@@ -132,7 +151,7 @@ test('面板消息：reveal 调起 revealFileInOS', async () => {
   const file = writeFile('assets/reveal.skel', buildBinarySkel('h', '3.8.75', [1]));
   const provider = harness.state.registeredEditors[0].provider;
   const panel = makePanel();
-  await provider.resolveCustomEditor({ uri: createUri(file) }, panel);
+  await openCustomEditor(provider, createUri(file), panel);
 
   await panel.webview.messageHandler({ type: 'reveal' });
   assert.ok(harness.state.navigated.some((call) => call.id === 'revealFileInOS'));
@@ -144,7 +163,7 @@ test('面板消息：toggleLanguage 切到英文并重绘', async () => {
   const file = writeFile('assets/lang.skel', buildBinarySkel('h', '3.8.75', [1]));
   const provider = harness.state.registeredEditors[0].provider;
   const panel = makePanel();
-  await provider.resolveCustomEditor({ uri: createUri(file) }, panel);
+  await openCustomEditor(provider, createUri(file), panel);
   assert.match(panel.webview.html, /立即修复/);
 
   await panel.webview.messageHandler({ type: 'toggleLanguage' });
@@ -160,7 +179,7 @@ test('JSON 骨骼：打开时同样能自动修复', async () => {
   const provider = harness.state.registeredEditors[0].provider;
   const panel = makePanel();
 
-  await provider.resolveCustomEditor({ uri: createUri(file) }, panel);
+  await openCustomEditor(provider, createUri(file), panel);
 
   const text = fs.readFileSync(file, 'utf8');
   assert.strictEqual(JSON.parse(text).skeleton.spine, '3.8.96');
@@ -242,7 +261,7 @@ test('容错：损坏文件在面板里显示错误而不是抛异常', async ()
   const file = writeFile('assets/broken.skel', Buffer.from([0x09, 0x33, 0x33]));
   const provider = harness.state.registeredEditors[0].provider;
   const panel = makePanel();
-  await provider.resolveCustomEditor({ uri: createUri(file) }, panel);
+  await openCustomEditor(provider, createUri(file), panel);
   assert.match(panel.webview.html, /无法识别/);
   assert.strictEqual(inspectSkel(fs.readFileSync(file)).version, null, '坏文件不应被改写');
 });
@@ -254,7 +273,7 @@ test('备份策略：已有 .bak 时不覆盖', async () => {
   fs.writeFileSync(file + '.bak', Buffer.from('原始备份内容'));
 
   const provider = harness.state.registeredEditors[0].provider;
-  await provider.resolveCustomEditor({ uri: createUri(file) }, makePanel());
+  await openCustomEditor(provider, createUri(file), makePanel());
 
   assert.strictEqual(fs.readFileSync(file + '.bak', 'utf8'), '原始备份内容');
   assert.strictEqual(inspectSkel(fs.readFileSync(file)).version, '3.8.96');
@@ -265,7 +284,7 @@ test('配置：自定义目标版本与待替换版本列表', async () => {
   freshExtension(harness);
   const file = writeFile('assets/custom.skel', buildBinarySkel('h', '3.8.80', [1]));
   const provider = harness.state.registeredEditors[0].provider;
-  await provider.resolveCustomEditor({ uri: createUri(file) }, makePanel());
+  await openCustomEditor(provider, createUri(file), makePanel());
   assert.strictEqual(inspectSkel(fs.readFileSync(file)).version, '3.8.99');
 });
 

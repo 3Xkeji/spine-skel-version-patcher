@@ -162,6 +162,17 @@ function buildState(uri, bytes, status, message) {
   };
 }
 
+/** 只读自定义编辑器的文档对象；不承载内容，读写都在扩展侧按需进行。 */
+class SkeletonDocument {
+  constructor(uri) {
+    this.uri = uri;
+  }
+
+  dispose() {
+    // 无需释放资源
+  }
+}
+
 class SkeletonEditorProvider {
   static register(context) {
     const provider = new SkeletonEditorProvider();
@@ -173,8 +184,17 @@ class SkeletonEditorProvider {
     return registration;
   }
 
+  /**
+   * VS Code 的自定义编辑器契约（CustomReadonlyEditorProvider）要求先 openCustomDocument，
+   * 返回的文档再交给 resolveCustomEditor。缺了它 VS Code 会直接抛
+   * "provider.openCustomDocument is not a function"。
+   */
+  openCustomDocument(uri) {
+    return new SkeletonDocument(uri);
+  }
+
   async resolveCustomEditor(document, panel) {
-    const session = { uri: document.uri, panel };
+    const session = { uri: document.uri, panel, document };
     sessions.add(session);
     panel.webview.options = { enableScripts: true };
     panel.onDidDispose(() => sessions.delete(session));
@@ -577,4 +597,4 @@ function deactivate() {
   sessions.clear();
 }
 
-module.exports = { activate, deactivate, __internals: { fixUri, restoreUri, buildState, SkeletonEditorProvider } };
+module.exports = { activate, deactivate, __internals: { fixUri, restoreUri, buildState, SkeletonDocument, SkeletonEditorProvider } };

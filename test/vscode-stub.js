@@ -226,4 +226,28 @@ function makeTempDir(prefix) {
   return dir;
 }
 
-module.exports = { createHarness, createUri, stubVscode, makeTempDir };
+/**
+ * 按 VS Code 的真实契约打开自定义编辑器：
+ * 先 openCustomDocument(uri, openContext, token)，把返回的文档交给 resolveCustomEditor。
+ * 这样「少实现 openCustomDocument」这类错误在测试里就会失败，而不是等到用户双击文件时。
+ */
+async function openCustomEditor(provider, uri, panel) {
+  if (typeof provider.openCustomDocument !== 'function') {
+    throw new Error('自定义编辑器缺少 openCustomDocument（VS Code 会报 provider.openCustomDocument is not a function）');
+  }
+  const token = { isCancellationRequested: false };
+  const document = await provider.openCustomDocument(uri, { backUpId: undefined }, token);
+  if (!document || !document.uri) {
+    throw new Error('openCustomDocument 必须返回带 uri 的 CustomDocument');
+  }
+  if (typeof document.dispose !== 'function') {
+    throw new Error('CustomDocument 必须实现 dispose()');
+  }
+  if (typeof provider.resolveCustomEditor !== 'function') {
+    throw new Error('自定义编辑器缺少 resolveCustomEditor');
+  }
+  await provider.resolveCustomEditor(document, panel, token);
+  return document;
+}
+
+module.exports = { openCustomEditor, createHarness, createUri, stubVscode, makeTempDir };
